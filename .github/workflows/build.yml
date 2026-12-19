@@ -8,7 +8,7 @@ on:
       - '.github/workflows/build.yml'
 
 env:
-  APP_VERSION: "1.4.0"
+  APP_VERSION: "1.5.0"
 
 jobs:
   build:
@@ -78,6 +78,15 @@ jobs:
           ldid -SSources/KeyBox.entitlements "$APP/KeyBox"
           echo "--- 签名校验 ---"
           ldid -e "$APP/KeyBox" | head -20
+          echo "--- 分享扩展签名 ---"
+          if [ -d "$APP/PlugIns/KeyBoxShare.appex" ]; then
+            ldid -SShare/KeyBoxShare.entitlements "$APP/PlugIns/KeyBoxShare.appex/KeyBoxShare"
+            ldid -e "$APP/PlugIns/KeyBoxShare.appex/KeyBoxShare" | head -8
+            echo "✅ 分享扩展已签名"
+          else
+            echo "⚠️ 没找到 KeyBoxShare.appex"
+            find "$APP" -maxdepth 3 -name '*.appex'
+          fi
           echo "--- 图标校验 ---"
           ls "$APP" | head -20
           test -f "$APP/AppIcon60x60@2x.png" && echo "✅ 图标已生成" || echo "⚠️ 没找到 60x60@2x 图标"
