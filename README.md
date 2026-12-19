@@ -1,0 +1,95 @@
+# 钥匙盒 KeyBox
+
+给 TrollStore / 越狱设备用的「本地钥匙管理」小 App：把 GitHub Token、平台授权码、密码之类的东西存进来，
+**点一下卡片就复制到剪贴板**，切到别的 App 长按粘贴即可，不用再翻聊天记录找。
+
+- 包名：`com.trollbox.keybox`
+- 显示名：钥匙盒
+- 最低系统：iOS 16.2
+- 版本：1.0.0 (Build 1)
+
+## 功能
+
+| 功能 | 说明 |
+|---|---|
+| 一键复制 | 点卡片 → 复制到剪贴板 + 震动 + 顶部绿色提示条 |
+| 自己加钥匙 | 底部「添加一把新钥匙」：名字 / 内容 / 备注 / 图标 |
+| 从剪贴板粘贴 | 添加页有按钮，直接把剪贴板内容填进去 |
+| 显示 / 隐藏 | 列表里默认打码（只露后 4 位），编辑页可显示全文 |
+| 长按菜单 | 复制 / 编辑 / 删除 |
+| 打开要验证 | 设置里可开「面容 / 指纹解锁」 |
+| 三处备份 | App 容器 Documents、/var/mobile/Library/KeyBox、App Group；每次保存留 `keybox.bak.json` |
+
+## 数据存放
+
+```
+Documents/keybox.json                     ← 主
+/var/mobile/Library/KeyBox/keybox.json    ← 备份（重装 App 也能找回）
+App Group 容器/keybox.json                ← 备份
+每个目录下的 keybox.bak.json              ← 上一次的内容
+```
+
+启动时把所有位置的记录按 id 合并，取最全的一份；保存时每个位置都写一遍。
+**完全不联网**（源码里没有 URLSession / 任何网络请求）。
+
+## 目录结构
+
+```
+project.yml                     # XcodeGen 工程描述
+.github/workflows/build.yml     # GitHub Actions 云编译（macos-15）
+Sources/
+├─ App.swift                    # AppDelegate 手动建 window（TrollStore 稳）
+├─ Models.swift                 # KeyItem 模型 + KeyStore（读写/复制/提示）
+├─ Seed.swift                   # 首次启动预置的钥匙
+├─ Theme.swift                  # 颜色与按钮样式
+├─ ContentView.swift            # 首页：卡片列表 / 底部添加 / toast / 锁屏
+├─ KeyEditView.swift            # 添加 / 编辑
+├─ SettingsView.swift           # 设置
+├─ Info.plist
+├─ KeyBox.entitlements          # platform-application + no-sandbox + App Group
+└─ Assets.xcassets              # 图标
+```
+
+## 构建
+
+本机（iSH）不能编译 iOS，用 GitHub Actions：
+
+1. 改代码后重新打包：`cd <源码目录> && zip -qry app.zip project.yml Sources .github`
+2. 推到仓库根目录的 `app.zip` → 自动触发 `.github/workflows/build.yml`
+3. 产物：Actions 的 artifact `KeyBox-V1.0.0`（内含 `KeyBox-V1.0.0.ipa`）
+
+本地有 Mac 时也可直接：
+
+```bash
+brew install xcodegen ldid
+xcodegen generate
+xcodebuild -project KeyBox.xcodeproj -scheme KeyBox -configuration Release \
+  -sdk iphoneos -derivedDataPath build \
+  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+ldid -SSources/KeyBox.entitlements build/Build/Products/Release-iphoneos/KeyBox.app/KeyBox
+```
+
+## 安装
+
+1. 把 IPA 用 AirDrop / 文件 App 存到手机
+2. 用 TrollStore 打开 → Install（或 `路径安装`）
+3. 装完点开即用，第一次会带一把预置的 GitHub 钥匙
+
+## 排障
+
+| 症状 | 原因 / 处理 |
+|---|---|
+| 点开闪退、没日志 | `platform-application` 丢了：确认用 build.yml 里的 ldid 签名 |
+| 复制了粘不出来 | iOS 剪贴板一次只能放一份，复制后别再复制别的 |
+| 重装后钥匙没了 | 看 `/var/mobile/Library/KeyBox/keybox.json` 是否还在；App 会自动合并回来 |
+| 想改包名/名字 | 改 `project.yml` 的 `PRODUCT_BUNDLE_IDENTIFIER` / Info.plist 的 `CFBundleDisplayName` |
+
+## 安全提醒
+
+- `Sources/Seed.swift` 里有首次预置的钥匙（GitHub Token）——**这个仓库请保持私有**，别公开。
+- 钥匙等于密码：别截图发人、别贴到群里。泄露了就去对应平台撤销重发。
+- App 不联网，但手机本身若有恶意插件仍可能读剪贴板，重要操作后可以复制一段无关文字覆盖剪贴板。
+
+## 版本历史
+
+- **1.0.0**（2026-12-19）首个版本：卡片一键复制、增删改、剪贴板粘贴、面容锁、三处备份、预置 GitHub 钥匙。
