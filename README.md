@@ -6,7 +6,7 @@
 - 包名：`com.trollbox.keybox`
 - 显示名：钥匙盒
 - 最低系统：iOS 16.2
-- 版本：1.0.0 (Build 1)
+- 版本：1.2.0 (Build 3)
 
 ## 功能
 
@@ -92,4 +92,6 @@ ldid -SSources/KeyBox.entitlements build/Build/Products/Release-iphoneos/KeyBox.
 
 ## 版本历史
 
+- **1.2.0**（2026-12-19）长按图标快捷菜单（复制 GitHub 钥匙 / 换新钥匙 / 添加）；`keybox://` URL scheme（copy/refresh/add/settings）；搜索框；到期倒计时徽标（≤7天变黄、过期变红）+ 编辑页可设到期日；复制后 60 秒自动清空剪贴板（设置里可关）；老数据自动补 30 天到期日。
+- **1.1.0**（2026-12-19）新增「换新钥匙」：卡片上多一个金色刷新按钮 / 长按菜单「换一把新钥匙」，App 内直接打开 GitHub 建 Token 页（有效期能自动选 No expiration），生成后自动抓取 ghp_ 串并替换旧钥匙；抓不到时可用右上角「粘贴板」手动贴。
 - **1.0.0**（2026-12-19）首个版本：卡片一键复制、增删改、剪贴板粘贴、面容锁、三处备份、预置 GitHub 钥匙。
