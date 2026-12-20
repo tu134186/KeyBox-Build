@@ -6,7 +6,7 @@
 - 包名：`com.trollbox.keybox`
 - 显示名：钥匙盒
 - 最低系统：iOS 16.2
-- 版本：1.25.0 (Build 26)
+- 版本：1.26.0 (Build 27)
 
 ## 功能
 
@@ -92,6 +92,7 @@ ldid -SSources/KeyBox.entitlements build/Build/Products/Release-iphoneos/KeyBox.
 
 ## 版本历史
 
+- **1.26.0**（2026-12-20）粘贴控件统一改成图标版（UIPasteControl iconOnly）——备注能粘、名字/钥匙内容粘不了的问题修复（那两处原来用的是带文字版本，点不动）。
 - **1.25.0**（2026-12-20）关于页加「剪贴板诊断」页（显示 hasStrings/numberOfItems/changeCount/读内容成功还是 nil）；添加钥匙页名字框下加「长按输入框→系统粘贴」提示。
 - **1.24.0**（2026-12-20）所有粘贴按钮改用系统 UIPasteControl（由系统代读剪贴板，不要「允许粘贴」权限、微信复制的也能粘）。
 - **1.23.0**（2026-12-20）名字/钥匙内容的粘贴按钮加结果提示（读不到剪贴板时提示去设置里允许粘贴）；粘贴读取兼容 string/strings/urls 三种剪贴板内容。
