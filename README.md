@@ -6,7 +6,7 @@
 - 包名：`com.trollbox.keybox`
 - 显示名：钥匙盒
 - 最低系统：iOS 16.2
-- 版本：1.10.0 (Build 11)
+- 版本：1.11.0 (Build 12)
 
 ## 功能
 
@@ -92,6 +92,7 @@ ldid -SSources/KeyBox.entitlements build/Build/Products/Release-iphoneos/KeyBox.
 
 ## 版本历史
 
+- **1.11.0**（2026-12-20）UI 大改版：底部 4 标签（钥匙 / 功能 / GitHub / 设置）；新增「功能中心」页（常用工具、安全开关、主题色、快捷指令、小提示）；钥匙卡片下加一排明面按钮（复制 / 换权限 / 编辑 / 置顶 / 删除）；设置与 GitHub 控制台直接做成标签页。
 - **1.10.0**（2026-12-20）换钥匙/重新授权页加入「权限选择」：最小(repo) / 日常(repo+workflow) / 全能 / 自定义勾选，选好生成带 scopes 的 GitHub 建 Token 链接，新钥匙自动替换旧钥匙并把权限写进备注；控制台立即用新钥匙。
 - **1.9.0**（2026-12-20）GitHub 控制台升级：App 内直接下载编译产物 IPA（下载 artifact → 迷你 ZIP 解压 → 分享/存文件/TrollStore 打开）；仓库星标收藏（⭐/取消）；仓库详情显示最新一次提交；常用仓库置顶（长按仓库 → 置顶）。
 - **1.8.0**（2026-12-20）GitHub 控制台：用钥匙里的 GitHub token 连 api.github.com，看账号/仓库列表（可搜）、进仓库看 Actions 编译任务状态、一键重新编译（workflow_dispatch）、删除编译记录和产物、在浏览器打开。入口：首页右上角 </> 按钮，或长按 GitHub 卡片。
