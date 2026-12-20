@@ -32,21 +32,6 @@ jobs:
           test -f src/project.yml || { echo "❌ app.zip 根目录缺少 project.yml"; exit 1; }
           echo "--- 源文件 ---"; find src -type f | head -40
 
-      - name: 3.5 注入预置钥匙（来自 Secret，不落源码）
-        env:
-          KB_SEED: ${{ secrets.KB_KEY }}
-        run: |
-          set -e
-          python3 - <<'PY'
-          import os
-          p = 'src/Sources/Seed.swift'
-          s = open(p).read()
-          tok = os.environ.get('KB_SEED', '')
-          s = s.replace('__SEED_TOKEN__', tok)
-          open(p, 'w').write(s)
-          print('seed injected:', 'yes' if len(tok) > 12 else 'no')
-          PY
-
       - name: 4. 校验版本号
         run: |
           set -e
