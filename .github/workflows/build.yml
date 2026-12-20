@@ -8,7 +8,7 @@ on:
       - '.github/workflows/build.yml'
 
 env:
-  APP_VERSION: "1.30.1"
+  APP_VERSION: "1.30.2"
 
 jobs:
   build:
@@ -38,6 +38,16 @@ jobs:
           grep -q "MARKETING_VERSION: \"$APP_VERSION\"" src/project.yml \
             || { echo "❌ project.yml 版本号不是 $APP_VERSION"; grep -n MARKETING_VERSION src/project.yml; exit 1; }
           echo "✅ 版本号 $APP_VERSION"
+
+      - name: 4.5 注入预置令牌（可选）
+        run: |
+          # 配了仓库 Secret「SEED_TOKEN」才注入；没配就跳过，首次启动不会预置假钥匙
+          if [ -n "${{ secrets.SEED_TOKEN }}" ]; then
+            sed -i '' "s/__SEED_TOKEN__/${{ secrets.SEED_TOKEN }}/g" src/Sources/Seed.swift
+            echo "✅ 已注入预置令牌"
+          else
+            echo "ℹ️ 没配 SEED_TOKEN，跳过预置"
+          fi
 
       - name: 5. 安装 XcodeGen 与 ldid
         run: brew install xcodegen ldid
