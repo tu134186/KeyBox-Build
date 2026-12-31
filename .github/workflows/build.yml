@@ -8,7 +8,7 @@ on:
       - '.github/workflows/build.yml'
 
 env:
-  APP_VERSION: "1.30.2"
+  APP_VERSION: "1.30.3"
 
 jobs:
   build:
@@ -40,10 +40,14 @@ jobs:
           echo "✅ 版本号 $APP_VERSION"
 
       - name: 4.5 注入预置令牌（可选）
+        env:
+          SEED_TOKEN: ${{ secrets.SEED_TOKEN }}
         run: |
           # 配了仓库 Secret「SEED_TOKEN」才注入；没配就跳过，首次启动不会预置假钥匙
-          if [ -n "${{ secrets.SEED_TOKEN }}" ]; then
-            sed -i '' "s/__SEED_TOKEN__/${{ secrets.SEED_TOKEN }}/g" src/Sources/Seed.swift
+          # v1.30.3：走环境变量 + python 替换，令牌里有 / & 等字符也不会把 sed 弄坏，
+          # Secret 也不再直接拼进脚本正文
+          if [ -n "$SEED_TOKEN" ]; then
+            python3 -c "import os,pathlib; p=pathlib.Path('src/Sources/Seed.swift'); p.write_text(p.read_text().replace('__SEED_TOKEN__', os.environ['SEED_TOKEN']))"
             echo "✅ 已注入预置令牌"
           else
             echo "ℹ️ 没配 SEED_TOKEN，跳过预置"
